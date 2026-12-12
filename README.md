@@ -21,13 +21,13 @@ house-price-prediction/
 └── saved_models/
 ```
 
-`models.py` and `app.py` are placeholders for later phases. The current phase only loads
-and explores the two datasets.
+`models.py` trains and evaluates Linear Regression and Random Forest separately for each
+market. `app.py` is still a placeholder for a later phase.
 
 ## Setup and run
 
-Keep both CSV files in the `data` folder. From the project folder, install the current
-phase's dependencies and run the exploration script:
+Keep both CSV files in the `data` folder. From the project folder, install the dependencies
+and run the project:
 
 ```bash
 python -m pip install -r requirements.txt
@@ -35,9 +35,21 @@ python main.py
 ```
 
 The script reports each dataset's dimensions, column data types, descriptive statistics,
-missing values, and duplicate-row count. It also prints sale-price statistics and saves
-four charts in `outputs/`: one price histogram and one living-area-versus-price scatter
-plot for each market.
+missing values, and duplicate-row count. It also prints sale-price statistics, trains the
+two models for each dataset, and saves exploratory/model charts plus
+`outputs/model_evaluation_results.csv`.
+
+For each market, the code uses an 80/20 train/test split with `random_state=42`.
+Ten-fold cross-validation is run on the training portion only. Median imputation is kept
+inside each model pipeline; Linear Regression also scales its numeric features, while
+Random Forest does not need scaling. The selected columns currently have no missing
+values in the provided CSVs, but the imputer makes the pipeline able to handle missing
+feature values without learning from the test set. Rows without a sale price are excluded.
+
+The results CSV reports test MAE, RMSE, R², and WAPE. Compare the two algorithms within
+each market; the dollar errors should not be read as a direct ranking between markets.
+WAPE gives a relative error measure, but the datasets still cover different locations,
+periods, and housing characteristics.
 
 ## Initial shared feature candidates
 
@@ -61,9 +73,7 @@ file records sales from 2006–2010; the King County file covers May 2014–May 
 results describe these historical datasets and should not be presented as estimates of
 current home values.
 
-## Later phases
+## Next phase
 
-The next phase can split each dataset into training and testing data, add preprocessing
-pipelines, train Linear Regression and Random Forest models, and compare their evaluation
-metrics. Charts and findings should be interpreted with the differences between markets
-in mind.
+The next phase can review the model results and limitations, complete the project
+writeup, and build the Streamlit interface using the trained pipelines.

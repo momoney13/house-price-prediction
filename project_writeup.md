@@ -25,5 +25,9 @@ Keep the final writeup within the two-page limit.
 
 ## References
 
-- Kaggle dataset pages and any other sources used.
-- GitHub Copilot (AI assistance), with a brief description of how it was used.
+- Kaggle. “House Prices: Advanced Regression Techniques” (Ames training data).
+  https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data
+- Harlfoxem. “House Sales in King County, USA” (Kaggle dataset; `kc_house_data.csv`).
+  https://www.kaggle.com/datasets/harlfoxem/housesalesprediction
+- GitHub Copilot (AI assistance): used to help improve the plotting code and chart
+  presentation.
