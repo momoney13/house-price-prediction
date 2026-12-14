@@ -18,11 +18,14 @@ house-price-prediction/
 ├── outputs/
 ├── project_writeup.md
 ├── requirements.txt
-└── saved_models/
+└── ames_models.py           # Earlier Ames-only modeling version
 ```
 
+`data_utils.py` loads and inspects the datasets and maps shared columns to common names.
 `models.py` trains and evaluates Linear Regression and Random Forest separately for each
-market. `app.py` is still a placeholder for a later phase.
+market. `main.py` runs the full exploration and modeling workflow. `ames_models.py` is an
+earlier Ames-only version; use `main.py` for the current two-market analysis.
+This project is command-line based; it does not include a Streamlit interface.
 
 ## Setup and run
 
@@ -51,6 +54,10 @@ each market; the dollar errors should not be read as a direct ranking between ma
 WAPE gives a relative error measure, but the datasets still cover different locations,
 periods, and housing characteristics.
 
+The script saves these charts in `outputs/` for both datasets: price distribution,
+living area versus price, training cross-validation scores, test-set errors, actual versus
+predicted prices, residuals, and Random Forest feature importance.
+
 ## Initial shared feature candidates
 
 The inspected CSVs contain the following candidate features in both datasets:
@@ -73,7 +80,7 @@ file records sales from 2006–2010; the King County file covers May 2014–May 
 results describe these historical datasets and should not be presented as estimates of
 current home values.
 
-## Next phase
+## Writeup and interpretation
 
-The next phase can review the model results and limitations, complete the project
-writeup, and build the Streamlit interface using the trained pipelines.
+`project_writeup.md` summarizes the project, results, limitations, and data references.
+The model files are trained when the script runs; they are not saved for reuse.

@@ -1,40 +1,70 @@
-# Project Writeup Outline
+# House Price Prediction and Comparison
 
+## Project and data
 
-## Project goal and data
+Our project compares models that predict historical home sale prices in Ames, Iowa, and
+King County, Washington. We used the Ames training dataset from Kaggle's *House Prices:
+Advanced Regression Techniques* competition and Kaggle's *House Sales in King County,
+USA* dataset. The Ames data contains sales from 2006–2010; the King County data covers
+May 2014–May 2015. Since these are different markets and time periods, our results
+describe these datasets only and should not be treated as estimates of current home
+values.
 
-Our group developed a Python program that uses machine learning to predict and analyze house prices across two different housing markets: Ames, Iowa, and King County, Washington. The goal of our project was to determine how effectively Linear Regression and Random Forest could predict house prices based on selected housing characteristics. We also wanted to explore whether the performance of these models differed between housing markets.
+## Data preparation and modeling
 
-Our project uses two historical housing datasets obtained from Kaggle. The Ames Housing dataset contains sales from 2006–2010, while the King County Housing dataset contains sales from May 2014–May 2015. These datasets differ in geographic location, sale periods, and housing characteristics. Therefore, our results should not be interpreted as predictions of current market prices.
+We loaded the original CSV files with pandas and inspected their size, column types,
+summary statistics, missing values, and duplicate rows. We chose four shared numeric
+features: living area, bedrooms, bathrooms, and year built. The target is sale price.
+The source-specific column names are mapped to common names in Python; the CSV files
+themselves are unchanged. One limitation is that Ames `FullBath` counts full bathrooms
+above ground, while King County `bathrooms` can include partial bathrooms.
 
-## Code and method
+For each market, we removed rows without a sale price, then made a separate 80/20
+train/test split using `random_state=42`. We compared Linear Regression with a Random
+Forest Regressor. Each model is in a scikit-learn pipeline, so its median imputer is fit
+only on the training data (and, during cross-validation, within each training fold).
+Linear Regression also uses standardized features; Random Forest does not require
+scaling. The selected feature columns have no missing values in the provided files, so
+imputation does not change these particular inputs. We used ten-fold cross-validation
+on the training split and reserved the test split for final evaluation.
 
-To maintain consistency between the two datasets, we selected four shared independent variables: living area in square feet, number of bedrooms, number of bathrooms, and year built. Sale price was selected as our dependent variable. One limitation of our selected variables is that the Ames dataset counts full bathrooms above ground (FullBath), while the King County dataset includes fractional bathrooms (bathrooms).
+We reported MAE, RMSE, R², and WAPE on the held-out test data. The figures below are
+from the current run of `main.py`.
 
-Using Pandas, we loaded both CSV files and inspected the datasets' dimensions, data types, descriptive statistics, missing values, and duplicate rows. We also standardized the names of the selected columns to allow both datasets to be processed using the same code.
-
-We divided responsibilities among our group members. Ben found the two datasets and worked on data preparation and preprocessing. Maria and Dominic worked on implementing, training, testing, and evaluating the machine learning models for the Ames Housing and King County Housing datasets, respectively.
-
-We first developed an independent Python script (ames_models.py) to train, test, and evaluate both machine learning models using the Ames dataset. We originally planned to develop separate scripts for each dataset but then decided, with the help of AI, to consolidate our code into a single implementation that processes, trains, tests, and evaluates both datasets independently using a consistent methodology.
-
-For each dataset, we used an 80/20 training and testing split and performed 10-fold cross-validation on the training data.
-
-We selected Linear Regression to examine linear relationships between housing characteristics and sale prices, while Random Forest was selected for its ability to identify more complex, nonlinear relationships.
-
-We evaluated both models using R², Mean Absolute Error (MAE), Root Mean Squared Error (RMSE), and Weighted Absolute Percentage Error (WAPE). Using Matplotlib, we generated visualizations to better understand the datasets and compare model performance.
+| Market | Model | Test MAE | Test RMSE | Test R² | Test WAPE |
+|---|---|---:|---:|---:|---:|
+| Ames | Linear Regression | $32,045 | $47,468 | 0.706 | 17.9% |
+| Ames | Random Forest | $24,145 | $34,730 | 0.843 | 13.5% |
+| King County | Linear Regression | $166,777 | $262,986 | 0.543 | 30.4% |
+| King County | Random Forest | $163,266 | $272,371 | 0.509 | 29.7% |
 
 ## Results and limitations
 
-- Later: report measured test-set results and compare models within each market.
-- Discuss errors in context rather than treating raw dollar errors across markets as
-  directly comparable.
-- Note important data and feature limitations.
+In Ames, Random Forest performed better on all four held-out test metrics. In King
+County, the comparison is mixed: Random Forest had slightly lower MAE and WAPE, while
+Linear Regression had lower RMSE and higher R². We therefore cannot call one model the
+clear winner for King County based on every measure.
 
-## References
+The actual-versus-predicted and residual plots show that errors grow for expensive
+properties; both models tend to underpredict some of the highest-priced homes. The
+Random Forest feature-importance charts identify living area as the most influential of
+the four selected features in both markets. Feature importance describes this fitted
+model and does not establish that a feature causes a higher sale price.
 
-- Kaggle. “House Prices: Advanced Regression Techniques” (Ames training data).
+Dollar errors should mainly be compared between models within the same market. The
+markets have different price levels, places, sale periods, and housing characteristics,
+so even percentage metrics do not make the datasets fully equivalent. We used only four
+features, and the bathroom measures are not directly equivalent. Our project also did
+not compare scaled against unscaled Linear Regression; scaling was included in its
+pipeline, while Random Forest was left unscaled.
+
+## References and AI assistance
+
+- Kaggle. “House Prices: Advanced Regression Techniques.”
   https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data
-- Harlfoxem. “House Sales in King County, USA” (Kaggle dataset; `kc_house_data.csv`).
+- Harlfoxem. “House Sales in King County, USA.”
   https://www.kaggle.com/datasets/harlfoxem/housesalesprediction
-- GitHub Copilot (AI assistance): used to help improve the plotting code and chart
-  presentation.
+- Both dataset pages accessed December 12, 2026.
+- GitHub Copilot was used to help integrate parts of the model and plotting
+  workflow. The group reviewed and ran the code and is responsible for understanding
+  and verifying the submitted work.
